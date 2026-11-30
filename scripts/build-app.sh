@@ -20,6 +20,10 @@ for arg in "$@"; do
             echo "Usage: $0 [--universal] [--install]"
             echo "  --universal  Build a universal binary (arm64 + x86_64)"
             echo "  --install    Copy the built app bundle to /Applications"
+            echo
+            echo "Environment:"
+            echo "  SIGN_IDENTITY  Codesigning identity (name or SHA-1), e.g. \"Developer ID Application: …\"."
+            echo "                 Unset: ad-hoc signature (local use only)."
             exit 0
             ;;
         *)
@@ -61,8 +65,15 @@ if [[ -f "$ROOT_DIR/Resources/AppIcon.icns" ]]; then
 fi
 chmod +x "$MACOS_DIR/$APP_NAME"
 
-echo "==> Ad-hoc code signing..."
-codesign --force --deep --sign - "$APP_BUNDLE"
+if [[ -n "${SIGN_IDENTITY:-}" ]]; then
+    # Distribution signing: Developer ID + hardened runtime + secure timestamp (required for notarization).
+    echo "==> Signing with $SIGN_IDENTITY (hardened runtime)..."
+    codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
+else
+    echo "==> Ad-hoc code signing (set SIGN_IDENTITY for a distributable build)..."
+    codesign --force --sign - "$APP_BUNDLE"
+fi
+codesign --verify --strict "$APP_BUNDLE"
 
 echo "==> Built: $APP_BUNDLE"
 

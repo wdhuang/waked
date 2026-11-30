@@ -47,7 +47,7 @@ swift test
 open /Applications/waked.app
 ```
 
-> **Note on Gatekeeper:** Release binaries signed ad-hoc (without an Apple Developer ID) may trigger a Gatekeeper warning when downloaded from GitHub Releases. Building from source avoids this, or you can clear the quarantine attribute with `xattr -cr /Applications/waked.app`.
+> **Prebuilt releases:** download the universal zip from [GitHub Releases](https://github.com/wdhuang/waked/releases), unzip, and move `waked.app` to `/Applications`. Releases after v0.1.0 are signed with a Developer ID and notarized by Apple, so Gatekeeper opens them without warnings. (v0.1.0 is ad-hoc signed; if macOS blocks it, run `xattr -cr /Applications/waked.app`.)
 
 ## Verify Active Assertion
 
