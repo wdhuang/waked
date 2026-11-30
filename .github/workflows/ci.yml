@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run unit tests
+        run: swift test
+
+      - name: Build universal app bundle
+        run: ./scripts/build-app.sh --universal
+
+      - name: Verify bundle signature and Info.plist
+        run: |
+          codesign --verify --deep --strict dist/waked.app
+          plutil -lint dist/waked.app/Contents/Info.plist
+          test -f dist/waked.app/Contents/Resources/AppIcon.icns
