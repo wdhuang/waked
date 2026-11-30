@@ -2,6 +2,10 @@
 
 A minimal, native macOS menu bar utility that keeps a closed-lid MacBook awake on AC power—even after unplugging an external display—and automatically restores normal sleep on battery.
 
+<p>
+  <img src="assets/screenshot.png" alt="waked menu bar screenshot" width="360" />
+</p>
+
 - **No `root` / `sudo`** (never touches global `pmset disablesleep`)
 - **Zero dependencies** (pure Swift, AppKit, IOKit, CoreGraphics, ServiceManagement)
 - **Zero background polling** (event-driven IOKit callbacks; live timer only ticks while the menu is open)
@@ -16,29 +20,7 @@ macOS's *"Prevent automatic sleeping on power adapter when the display is off"* 
 ## Usage
 
 - **Left-click** the menu bar icon to toggle protection on/off.
-- **Right-click** (or `Ctrl + Click`) to open the native menu:
-
-```text
-● Active · AC 90W · Closed · No Display
-  Up 01:12:30 · PreventSystemSleep
-──────────────────────────────────────
-✓ Keep Awake on AC
-  Duration: Indefinite ▸        (Indefinite / 30 min / 1 hour / 2 hours)
-──────────────────────────────────────
-✓ Allow Display Sleep
-  Launch at Login
-──────────────────────────────────────
-  Copy pmset Check
-  Quit waked                    ⌘Q
-```
-
-### Menu Bar Icons
-
-| Icon | State | Meaning |
-| :--- | :--- | :--- |
-| `bolt.fill` | **Active** | Enabled on AC power; holding `PreventSystemSleep` |
-| `bolt.slash` | **Standby** | Enabled, but on battery power; assertions released for normal sleep |
-| `moon.zzz` | **Off** | Disabled |
+- **Right-click** (or `Ctrl + Click`) to open the menu: set a timed duration (`Indefinite`, `30 min`, `1 hour`, `2 hours`), toggle **Allow Display Sleep**, enable **Launch at Login**, or copy a `pmset` check command.
 
 ## Requirements
 
