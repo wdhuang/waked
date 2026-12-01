@@ -50,6 +50,27 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "zip=waked-$TAG-universal.zip" >> "$GITHUB_OUTPUT"
 
+      - name: Check signing secrets
+        env:
+          DEVELOPER_ID_P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          DEVELOPER_ID_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          MISSING=0
+          for name in DEVELOPER_ID_P12_BASE64 DEVELOPER_ID_P12_PASSWORD NOTARY_KEY_P8 NOTARY_KEY_ID NOTARY_ISSUER_ID; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Secret $name is missing or empty"
+              MISSING=1
+            fi
+          done
+          if [[ "$NOTARY_KEY_P8" != *"BEGIN PRIVATE KEY"* ]]; then
+            echo "::error::NOTARY_KEY_P8 must be the raw contents of AuthKey_<KEYID>.p8 (-----BEGIN PRIVATE KEY-----)"
+            MISSING=1
+          fi
+          exit "$MISSING"
+
       - name: Run unit tests
         run: swift test
 

@@ -40,8 +40,9 @@ xcrun notarytool submit "$SUBMIT_ZIP" "${AUTH[@]}" --wait --timeout 30m --output
     > "$RESULT_JSON" || true
 cat "$RESULT_JSON"; echo
 
-STATUS="$(plutil -extract status raw -o - "$RESULT_JSON" 2>/dev/null || echo unknown)"
-SUBMISSION_ID="$(plutil -extract id raw -o - "$RESULT_JSON" 2>/dev/null || true)"
+# plutil may print its errors to stdout, so discard its output entirely on failure.
+STATUS="$(plutil -extract status raw -o - "$RESULT_JSON" 2>/dev/null)" || STATUS="unknown"
+SUBMISSION_ID="$(plutil -extract id raw -o - "$RESULT_JSON" 2>/dev/null)" || SUBMISSION_ID=""
 
 if [[ "$STATUS" != "Accepted" ]]; then
     echo "Error: notarization status is '$STATUS'" >&2
