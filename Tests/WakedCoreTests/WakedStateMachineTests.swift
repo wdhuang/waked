@@ -62,6 +62,55 @@ final class WakedStateMachineTests: XCTestCase {
         }
     }
 
+    func testNonACPowerAlwaysReleasesAssertions() {
+        let ac = SystemSnapshot(powerSource: .ac(wattage: 90), isLidClosed: true, hasExternalDisplay: false)
+        for source in [PowerSource.battery(percent: 50), .battery(percent: nil), .unknown] {
+            for allowDisplaySleep in [true, false] {
+                for duration in WakeDuration.presets {
+                    let context = "source=\(source) allowDisplaySleep=\(allowDisplaySleep) duration=\(duration.title): battery is out of scope for v1, so any non-AC source must hold no assertion (thermal safety in a closed bag)"
+                    let offAC = SystemSnapshot(powerSource: source, isLidClosed: true, hasExternalDisplay: false)
+
+                    // Unplugging while active.
+                    let mock = MockAssertionController()
+                    let sm = WakedStateMachine(
+                        assertionController: mock,
+                        initialSnapshot: ac,
+                        isEnabled: true,
+                        allowDisplaySleep: allowDisplaySleep,
+                        selectedDuration: duration
+                    )
+                    XCTAssertTrue(sm.state.isProtecting, context)
+                    sm.updateSnapshot(offAC)
+                    XCTAssertEqual(sm.state, .standbyOnBattery, context)
+                    XCTAssertEqual(mock.activeInfo.mode, .none, context)
+
+                    // Every user action while off AC must keep assertions released.
+                    mock.appliedModes.removeAll()
+                    sm.setAllowDisplaySleep(!allowDisplaySleep)
+                    sm.setDuration(duration)
+                    sm.toggleEnabled()
+                    sm.toggleEnabled()
+                    sm.setEnabled(true)
+                    sm.checkExpiration()
+                    XCTAssertTrue(mock.appliedModes.allSatisfy { $0 == .none }, "\(context); applied \(mock.appliedModes)")
+                    XCTAssertEqual(sm.state, .standbyOnBattery, context)
+
+                    // Launching while already off AC.
+                    let coldMock = MockAssertionController()
+                    let coldStart = WakedStateMachine(
+                        assertionController: coldMock,
+                        initialSnapshot: offAC,
+                        isEnabled: true,
+                        allowDisplaySleep: allowDisplaySleep,
+                        selectedDuration: duration
+                    )
+                    XCTAssertEqual(coldStart.state, .standbyOnBattery, context)
+                    XCTAssertTrue(coldMock.appliedModes.allSatisfy { $0 == .none }, "\(context); applied \(coldMock.appliedModes)")
+                }
+            }
+        }
+    }
+
     func testToggleAllowDisplaySleepPreservesStartTime() {
         var currentTime = Date(timeIntervalSince1970: 2_000)
         let mock = MockAssertionController()
