@@ -8,6 +8,13 @@ Native macOS menu bar utility preventing clamshell sleep on AC power and releasi
 - `Sources/waked/`: AppKit menu bar (`NSStatusItem` left-click toggle, right-click `NSMenu`), `PowerMonitor`, `SleepAssertionManager`, `LaunchAtLoginManager` (`SMAppService`).
 - `scripts/build-app.sh` / `scripts/notarize.sh`: Release packaging (`dist/waked.app`), signing, and notarization.
 
+## Verify
+
+- After each change: `swift test` (~2s warm, ~14s cold; also compiles the untested AppKit target `Sources/waked`). One test: `swift test --filter WakedStateMachineTests/testStatusFormatting`. A filter that matches nothing still exits 0 (`warning: No matching test cases were run`), so check for `Executed 1 test`.
+- Before calling it done, the `.github/workflows/ci.yml` gate (~25s cold): `swift test && ./scripts/build-app.sh --universal && codesign --verify --deep --strict dist/waked.app && plutil -lint dist/waked.app/Contents/Info.plist && test -f dist/waked.app/Contents/Resources/AppIcon.icns`
+- Baseline (2026-12-04, `24d8e97`): all of the above passes, 4/4 tests. Without `SIGN_IDENTITY` the bundle is signed ad-hoc.
+- Not verification, don't run: `scripts/notarize.sh` / `release.yml` (need Developer ID cert + notary secrets); `build-app.sh --install` (replaces `/Applications/waked.app`).
+
 ## Distribution & Release
 
 ```bash
