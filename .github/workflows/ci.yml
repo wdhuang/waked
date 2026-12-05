@@ -23,15 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags, for scripts/check-version.sh
 
-      - name: Run unit tests
-        run: swift test
-
-      - name: Build universal app bundle
-        run: ./scripts/build-app.sh --universal
-
-      - name: Verify bundle signature and Info.plist
-        run: |
-          codesign --verify --deep --strict dist/waked.app
-          plutil -lint dist/waked.app/Contents/Info.plist
-          test -f dist/waked.app/Contents/Resources/AppIcon.icns
+      - name: CI gate
+        run: ./scripts/ci.sh

@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags, for scripts/check-version.sh
 
       - name: Resolve version
         id: version
@@ -38,15 +40,12 @@ jobs:
             TAG="v$PLIST_VERSION"
           else
             TAG="$GITHUB_REF_NAME"
-            if [[ "$TAG" != "v$PLIST_VERSION" ]]; then
-              echo "::error::Tag $TAG does not match Info.plist CFBundleShortVersionString ($PLIST_VERSION)"
-              exit 1
-            fi
             if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               echo "::error::Release $TAG already exists"
               exit 1
             fi
           fi
+          ./scripts/check-version.sh "$TAG"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "zip=waked-$TAG-universal.zip" >> "$GITHUB_OUTPUT"
 
